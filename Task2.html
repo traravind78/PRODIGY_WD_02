@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stopwatch with Laps</title>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .stopwatch-card {
+            text-align: center;
+            background: #060606;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(85, 83, 83, 0.5);
+            width: 320px;
+        }
+        #display {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-family: monospace;
+            color: #f0f5f4;
+        }
+        .controls button {
+            padding: 10px 15px;
+            font-size: 14px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        #startBtn { background: #2ecc71; color: white; }
+        #stopBtn { background: #e74c3c; color: white; }
+        #lapBtn { background: #f1c40f; color: #333; }
+        #resetBtn { background: #3498db; color: white; }
+        button:disabled { background: #555 !important; cursor: allowed; }
+        
+        /* Lap List Styling */
+        #lapsContainer {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border-top: 1px solid #8e8c8c;
+            padding-top: 10px;
+        }
+        .lap-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-bottom: 1px solid #3d3d3d;
+            font-size: 0.9rem;
+        }
+        .lap-number { color: #888; }
+    </style>
+</head>
+<body>
+
+    <div class="stopwatch-card">
+        <h1>Stopwatch</h1>
+        <div id="display">00:00:00</div>
+        
+        <div class="controls">
+            <button id="startBtn">Start</button>
+            <button id="stopBtn">Stop</button>
+            <button id="lapBtn" disabled>Lap</button>
+            <button id="resetBtn">Reset</button>
+        </div>
+
+        <div id="lapsContainer">
+            <!-- Laps will appear here -->
+        </div>
+    </div>
+
+    <script>
+        let startTime, timerInterval;
+        let elapsedTime = 0;
+        let lapCount = 0;
+
+        const display = document.getElementById("display");
+        const lapsContainer = document.getElementById("lapsContainer");
+        const startBtn = document.getElementById("startBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        const lapBtn = document.getElementById("lapBtn");
+        const resetBtn = document.getElementById("resetBtn");
+
+        function timeToString(time) {
+            let diffInHrs = time / 3600000;
+            let hh = Math.floor(diffInHrs);
+            let diffInMin = (diffInHrs - hh) * 60;
+            let mm = Math.floor(diffInMin);
+            let diffInSec = (diffInMin - mm) * 60;
+            let ss = Math.floor(diffInSec);
+            let ms = Math.floor((diffInSec - ss) * 100);
+            
+            return `${hh.toString().padStart(2, "0")}:${mm.toString().padStart(2, "0")}:${ss.toString().padStart(2, "0")}.${ms.toString().padStart(2, "0")}`;
+        }
+
+        function start() {
+            startTime = Date.now() - elapsedTime;
+            timerInterval = setInterval(() => {
+                elapsedTime = Date.now() - startTime;
+                display.innerHTML = timeToString(elapsedTime);
+            }, 10);
+            toggleButtons(true);
+        }
+
+        function stop() {
+            clearInterval(timerInterval);
+            toggleButtons(false);
+        }
+
+        function reset() {
+            clearInterval(timerInterval);
+            display.innerHTML = "00:00:00.00";
+            elapsedTime = 0;
+            lapCount = 0;
+            lapsContainer.innerHTML = "";
+            toggleButtons(false);
+        }
+
+        function recordLap() {
+            lapCount++;
+            const lapTime = timeToString(elapsedTime);
+            const lapElement = document.createElement("div");
+            lapElement.classList.add("lap-item");
+            lapElement.innerHTML = `<span class="lap-number">Lap ${lapCount}</span> <span>${lapTime}</span>`;
+            lapsContainer.prepend(lapElement); // Newest laps at the top
+        }
+
+        function toggleButtons(isRunning) {
+            startBtn.disabled = isRunning;
+            lapBtn.disabled = !isRunning;
+        }
+
+        startBtn.addEventListener("click", start);
+        stopBtn.addEventListener("click", stop);
+        resetBtn.addEventListener("click", reset);
+        lapBtn.addEventListener("click", recordLap);
+    </script>
+</body>
+</html>
